@@ -4,6 +4,13 @@
 - Windows 11 25H2
 - Git 2.55.0 / Flutter 3.50.1 / Dart 3.14.0
 - Android SDK 36.0.0
+- IDE: VS Code, Android Studio
+
+## 설치 순서
+1. VS Code
+2. Git
+3. Android Studio
+4. Flutter SDK
 
 ## 오류
 - cmdline-tools component is missing
