@@ -1,5 +1,16 @@
 # 2주차: 첫 Flutter 실행
 
+- 저장소: https://github.com/twg041110/App-Programming
+
+## 개발환경 체크리스트
+- [x] `git --version` 실행: 2.55.0
+- [x] `flutter --version` 실행: Flutter 3.50.1, Dart 3.14.0
+- [x] `flutter doctor -v`: 처음에는 cmdline-tools 누락과 라이선스 상태 경고, 설치 후 문제 없음
+- [x] `flutter devices`: emulator-5554 (Android 17) 확인
+
+명령 결과: [버전·기기 확인과 첫 진단](../week01/doctor-before.png), [수정 후 진단](../week01/doctor-after.png)
+
+## 첫 앱 실행
 - 실행 명령: `flutter run -d emulator-5554`
 - 실행 대상: sdk gphone64 x86 64 (emulator-5554, Android 17)
 - 코드 커밋: 5a95aaa
