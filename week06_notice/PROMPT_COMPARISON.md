@@ -1,6 +1,6 @@
 # 요청 A/B 비교
 
-- 사용한 도구와 모델: Gemini, Hydrogen (사용자가 앱 화면에서 확인한 이름)
+- 사용한 도구와 모델: Gemini 3.8 Flash
 - 진행 방법: 새 대화 두 개에서 같은 모델로 요청 A와 B를 한 번씩 보냈다. A의 답변을 B에 보여 주지 않았다.
 - 공통 코드 사본: [prompts/starter_main.dart](prompts/starter_main.dart)
 - 실제 요청 원문: [prompts/request_a.txt](prompts/request_a.txt), [prompts/request_b.txt](prompts/request_b.txt)
