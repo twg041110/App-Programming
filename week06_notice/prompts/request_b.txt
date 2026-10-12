@@ -1,0 +1,126 @@
+Flutter 학습 도우미로서 첨부한 같은 코드의 loadNotice TODO만 구현해 줘.
+공통 자료의 AC1–AC5를 지켜 줘.
+fetchNotice, 화면 구조, 1초 지연, 오류 ID는 유지해 줘.
+새 패키지, 외부 API, 로그인, 저장 기능은 추가하지 마.
+setState 안에서 await하지 말고 await 뒤의 mounted 검사를 유지해 줘.
+답변은 변경 함수 전체 → 변경 이유 → AC별 확인 순서 → 실제 실행 기록 순서로 써 줘.
+도구를 실행하지 않았다면 검증은 미실행이라고 표시해 줘.
+
+Flutter 공지 앱의 loadNotice TODO를 완성하는 작업입니다.
+수정 전 starter_main.dart 전체 코드는 이 메시지 아래에 붙입니다.
+AC1: 요청 직후 로딩 표시, 버튼 잠금, 이전 결과와 오류 제거.
+AC2: 실패 OFF이면 1초 뒤 공지 본문 표시, 로딩 종료, 버튼 활성화.
+AC3: 실패 ON이면 실패 안내와 다시 시도 버튼 표시, 로딩 종료.
+AC4: 실패 OFF로 바꿔 재시도하면 성공하고 이전 오류가 사라짐.
+AC5: 로딩 중 중복 클릭에도 요청 횟수가 늘지 않음.
+서비스의 지연과 반환값은 제공한 코드의 계약을 사용합니다.
+
+===== starter_main.dart =====
+import 'package:flutter/material.dart';
+
+void main() => runApp(const NoticeApp());
+
+enum LoadStatus { idle, loading, success, failure }
+
+class NoticeApp extends StatelessWidget {
+  const NoticeApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: '6주차 공지',
+        theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
+        home: const NoticePage(),
+      );
+}
+
+Future<String> fetchNotice({required bool fail}) async {
+  await Future<void>.delayed(const Duration(seconds: 1));
+  if (fail) throw Exception('NOTICE_UNAVAILABLE');
+  return '6주차 실습 자료가 열렸습니다.';
+}
+
+class NoticePage extends StatefulWidget {
+  const NoticePage({super.key});
+
+  @override
+  State<NoticePage> createState() => _NoticePageState();
+}
+
+class _NoticePageState extends State<NoticePage> {
+  LoadStatus _status = LoadStatus.idle;
+  String? _notice;
+  String? _error;
+  bool _failNext = false;
+  int _requestCount = 0;
+
+  Future<void> loadNotice() async {
+    if (_status == LoadStatus.loading) return;
+    final fail = _failNext;
+    _requestCount += 1;
+    // TODO_START: setState에서 loading으로 바꾸고 이전 결과와 오류를 지우세요.
+    setState(() {
+      _status = LoadStatus.idle; // TODO_START에서 loading으로 바꿀 임시값입니다.
+      _notice = null;
+      _error = null;
+    });
+    try {
+      final text = await fetchNotice(fail: fail);
+      if (!mounted) return;
+      debugPrint('NOTICE_RESULT: $text');
+      // TODO_SUCCESS: text를 _notice에 저장하고 success로 바꾸세요.
+    } catch (error) {
+      if (!mounted) return;
+      debugPrint('NOTICE_LOAD_FAILED: $error');
+      // TODO_FAILURE: 사용자 오류 안내를 저장하고 failure로 바꾸세요.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loading = _status == LoadStatus.loading;
+    return Scaffold(
+      appBar: AppBar(title: const Text('6주차 공지')),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 540),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('상태: ${_status.name}', key: const Key('status')),
+                Text('요청 횟수: $_requestCount', key: const Key('requests')),
+                SwitchListTile(
+                  title: const Text('실패 상황 만들기'),
+                  subtitle: const Text('켜면 다음 요청이 실패합니다.'),
+                  value: _failNext,
+                  onChanged: loading ? null : (value) {
+                    setState(() => _failNext = value);
+                  },
+                ),
+                const SizedBox(height: 24),
+                if (_status == LoadStatus.idle)
+                  const Text('버튼을 눌러 공지를 불러오세요.'),
+                if (loading) ...[
+                  const Center(child: CircularProgressIndicator()),
+                  const SizedBox(height: 12),
+                  const Text('공지를 불러오는 중입니다.'),
+                ],
+                if (_status == LoadStatus.success) Text(_notice ?? ''),
+                if (_status == LoadStatus.failure) Text(_error ?? ''),
+                const SizedBox(height: 24),
+                FilledButton(
+                  key: const Key('load'),
+                  onPressed: loading ? null : loadNotice,
+                  child: Text(_status == LoadStatus.failure
+                      ? '다시 시도' : '공지 불러오기'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
