@@ -4,7 +4,7 @@
 
 - 날짜·환경: 7주차, Windows PC의 웹 브라우저
 - AI 사용: 실행
-- 도구·모델 이름 또는 짝 검토 방식: Gemini (Hydrogen), 새 대화
+- 도구·모델 이름 또는 짝 검토 방식: Gemini 3.8 Flash, 새 대화
 - 전달한 자료와 요청: `context-pack.md`의 검토 요청문 아래에 `proposal.md` 전체와 `context-pack.md`(검토 요청 부분 제외)를 붙여 넣었다. 응답 원문: [review-response.md](review-response.md)
 - AI가 파일을 읽었는지 확인한 방법: 파일을 직접 읽게 할 수 없어 내용을 붙여 넣었다. 응답에 나온 필드 규칙(`amount` 1원 이상 정수, `date` 미래 불가, `memo` 선택)과 AC1·AC2·AC4·AC5가 붙여 넣은 원문과 같은지 대조했다.
 
