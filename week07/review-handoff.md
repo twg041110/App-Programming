@@ -46,4 +46,4 @@
 
 - LAB-AC1~LAB-AC6 확인 결과: LAB-AC1~LAB-AC5는 각 문서의 해당 부분에서 확인했다. LAB-AC6은 `midterm-plan.md`와 아래 커밋으로 확인한다.
 - 본인 개인 저장소 링크: https://github.com/twg041110/App-Programming/tree/main/week07
-- 의미 있는 커밋 링크: COMMIT_LINK
+- 의미 있는 커밋 링크: [ca18a3a](https://github.com/twg041110/App-Programming/commit/ca18a3a) (`docs: plan personal app MVP and next AI task`)
