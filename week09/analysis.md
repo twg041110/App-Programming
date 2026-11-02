@@ -56,4 +56,4 @@
 - 교수님 확인 결과와 미확인 표시: 중간 확인 1 조건부 확정, 중간 확인 2 진행 의견. 앱 AC는 모두 미실행.
 - 정적 분석: 해당 없음 — 기획 문서만 변경
 - 코드 변경·실제 실행: 없음
-- 개인 저장소·커밋 링크: COMMIT_LINK
+- 개인 저장소·커밋 링크: [981ecae](https://github.com/twg041110/App-Programming/commit/981ecae) (`docs: select personal app topic and scope`)
