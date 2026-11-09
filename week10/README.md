@@ -3,7 +3,7 @@
 - 앱 프로젝트: [regret_budget](../regret_budget)
 - PRD: [regret_budget/docs/PRD.md](../regret_budget/docs/PRD.md)
 - 첫 화면 구상과 확인 기록: [regret_budget/docs/first-screen.md](../regret_budget/docs/first-screen.md)
-- 제출 커밋: COMMIT_LINK
+- 제출 커밋: [6443b61](https://github.com/twg041110/App-Programming/commit/6443b61) (`Build first screen from PRD`)
 
 | 과제 항목 | 위치 |
 | --- | --- |
