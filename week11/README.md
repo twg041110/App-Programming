@@ -2,7 +2,7 @@
 
 - 앱 프로젝트: [regret_budget](../regret_budget)
 - 상태·데이터 정리: [regret_budget/docs/state-data.md](../regret_budget/docs/state-data.md)
-- 제출 커밋: COMMIT_LINK
+- 제출 커밋: [3ec3b2f](https://github.com/twg041110/App-Programming/commit/3ec3b2f)
 
 ## 개인 프로젝트 개발 기록
 
