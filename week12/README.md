@@ -4,7 +4,7 @@
 - 구현 현황: [regret_budget/IMPLEMENTATION.md](../regret_budget/IMPLEMENTATION.md)
 - PRD 변경 기록: [regret_budget/docs/PRD.md](../regret_budget/docs/PRD.md)의 7. 변경 기록
 - 중간발표 장표와 대본: [regret_budget/docs/midterm](../regret_budget/docs/midterm)
-- 제출 커밋: COMMIT_LINK
+- 제출 커밋: [212fca1](https://github.com/twg041110/App-Programming/commit/212fca1)
 
 ## 1. 중간발표 의견과 PRD 반영
 
