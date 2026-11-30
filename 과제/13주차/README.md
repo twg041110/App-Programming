@@ -1,8 +1,8 @@
 # 13주차: 내 앱을 검사하는 워크플로 · 교재 읽기와 적용 과제
 
-- 앱 프로젝트: [regret_budget](../regret_budget)
-- 검사 스킬: [regret_budget/.claude/skills/action-check/SKILL.md](../regret_budget/.claude/skills/action-check/SKILL.md)
-- 구현 현황: [regret_budget/IMPLEMENTATION.md](../regret_budget/IMPLEMENTATION.md)
+- 앱 프로젝트: [regret_budget](../../regret_budget)
+- 검사 스킬: [regret_budget/.claude/skills/action-check/SKILL.md](../../regret_budget/.claude/skills/action-check/SKILL.md)
+- 구현 현황: [regret_budget/IMPLEMENTATION.md](../../regret_budget/IMPLEMENTATION.md)
 - 변경 커밋: [088a6c0](https://github.com/twg041110/App-Programming/commit/088a6c0)
 
 ## 1. 책에서 확인 (《플러터 엔지니어링》 16.2~16.3, 423쪽~)
@@ -40,7 +40,7 @@
 
 | 1. 준비 | 2. 후회 켜기 | 3. 홈 확인 | 4. 다시 끄기 |
 | --- | --- | --- | --- |
-| ![준비](../regret_budget/docs/evidence/week13/1-history-before.png) | ![켜기](../regret_budget/docs/evidence/week13/2-regret-on.png) | ![홈](../regret_budget/docs/evidence/week13/3-home-after.png) | ![끄기](../regret_budget/docs/evidence/week13/4-regret-off.png) |
+| ![준비](../../regret_budget/docs/evidence/week13/1-history-before.png) | ![켜기](../../regret_budget/docs/evidence/week13/2-regret-on.png) | ![홈](../../regret_budget/docs/evidence/week13/3-home-after.png) | ![끄기](../../regret_budget/docs/evidence/week13/4-regret-off.png) |
 
 - 고정비인 월세는 비율의 분모에서 빠지는 것까지 확인했다 (692,000이 아니라 192,000).
 - 관찰: 켜진 버튼과 꺼진 버튼이 색으로만 구분되고 글자는 둘 다 "후회"다. PRD의 디자인 기준(상태를 글자로도 구분)과 비교해 고칠지 검토한다.
@@ -57,7 +57,7 @@
 
 ## 5. 스킬로 정리
 
-이번 검사에서 실제로 한 순서를 [action-check 스킬](../regret_budget/.claude/skills/action-check/SKILL.md)로 만들었다. 기록 이름과 금액은 스킬에 고정하지 않고 입력으로 받게 해서, 다른 값이나 다른 요구로 다시 쓸 수 있다. 다른 값으로 다시 실행하는 두 번째 사례는 아직 하지 않았다.
+이번 검사에서 실제로 한 순서를 [action-check 스킬](../../regret_budget/.claude/skills/action-check/SKILL.md)로 만들었다. 기록 이름과 금액은 스킬에 고정하지 않고 입력으로 받게 해서, 다른 값이나 다른 요구로 다시 쓸 수 있다. 다른 값으로 다시 실행하는 두 번째 사례는 아직 하지 않았다.
 
 ## 6. 남은 일
 
