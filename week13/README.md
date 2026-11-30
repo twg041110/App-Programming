@@ -3,7 +3,7 @@
 - 앱 프로젝트: [regret_budget](../regret_budget)
 - 검사 스킬: [regret_budget/.claude/skills/action-check/SKILL.md](../regret_budget/.claude/skills/action-check/SKILL.md)
 - 구현 현황: [regret_budget/IMPLEMENTATION.md](../regret_budget/IMPLEMENTATION.md)
-- 변경 커밋: COMMIT_LINK
+- 변경 커밋: [088a6c0](https://github.com/twg041110/App-Programming/commit/088a6c0)
 
 ## 1. 책에서 확인 (《플러터 엔지니어링》 16.2~16.3, 423쪽~)
 
