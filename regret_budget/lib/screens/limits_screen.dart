@@ -22,7 +22,9 @@ class _LimitsScreenState extends State<LimitsScreen> {
   late final List<Category> _categories = [...widget.data.categories];
   late final List<TextEditingController> _controllers = [
     for (final c in _categories)
-      TextEditingController(text: limitFor(c, periodKey(_period))?.toString() ?? ''),
+      TextEditingController(
+        text: limitFor(c, periodKey(_period))?.toString() ?? '',
+      ),
   ];
 
   @override
@@ -38,11 +40,17 @@ class _LimitsScreenState extends State<LimitsScreen> {
     if (!isValidLimitInput(text)) return; // 잘못된 값은 저장하지 않음
     final t = text.trim();
     _categories[i] = setLimit(
-        _categories[i], periodKey(_period), t.isEmpty ? null : parseAmount(t));
-    widget.onChanged(AppData(
+      _categories[i],
+      periodKey(_period),
+      t.isEmpty ? null : parseAmount(t),
+    );
+    widget.onChanged(
+      AppData(
         baseDay: widget.data.baseDay,
         categories: [..._categories],
-        entries: widget.data.entries));
+        entries: widget.data.entries,
+      ),
+    );
   }
 
   @override
@@ -50,16 +58,29 @@ class _LimitsScreenState extends State<LimitsScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('카테고리별 한도')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
         children: [
-          Text('바꾼 한도는 ${_period.start.month}월부터 적용돼요', style: kLabelStyle),
-          const SizedBox(height: 12),
-          for (var i = 0; i < _controllers.length; i++)
-            LimitField(
-              category: _categories[i],
-              controller: _controllers[i],
-              onChanged: (text) => _changeLimit(i, text),
+          Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: Text(
+              '바꾼 한도는 ${_period.start.month}월부터 적용돼요',
+              style: kLabelStyle,
             ),
+          ),
+          const SizedBox(height: 12),
+          AppCard(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Column(
+              children: [
+                for (var i = 0; i < _controllers.length; i++)
+                  LimitField(
+                    category: _categories[i],
+                    controller: _controllers[i],
+                    onChanged: (text) => _changeLimit(i, text),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );

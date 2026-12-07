@@ -12,8 +12,12 @@ class EntryFormScreen extends StatefulWidget {
   final ValueChanged<AppData> onChanged;
   final Entry? entry; // 수정할 기록. 새로 추가할 때는 null
 
-  const EntryFormScreen(
-      {super.key, required this.data, required this.onChanged, this.entry});
+  const EntryFormScreen({
+    super.key,
+    required this.data,
+    required this.onChanged,
+    this.entry,
+  });
 
   @override
   State<EntryFormScreen> createState() => _EntryFormScreenState();
@@ -27,7 +31,8 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   late EntryType _type = widget.entry?.type ?? EntryType.expense;
   late String? _categoryId = widget.entry?.categoryId;
   late final _amount = TextEditingController(
-      text: widget.entry == null ? '' : '${formatNumber(widget.entry!.amount)}원');
+    text: widget.entry == null ? '' : '${formatNumber(widget.entry!.amount)}원',
+  );
   late final _memo = TextEditingController(text: widget.entry?.memo ?? '');
 
   @override
@@ -45,7 +50,10 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
       (_type == EntryType.income || _categoryId != null);
 
   AppData _withCategories(List<Entry> entries) => AppData(
-      baseDay: widget.data.baseDay, categories: _categories, entries: entries);
+    baseDay: widget.data.baseDay,
+    categories: _categories,
+    entries: entries,
+  );
 
   void _save() {
     final memo = _memo.text.trim();
@@ -61,24 +69,31 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
       regret: expense && (old?.regret ?? false), // 수입으로 바꾸면 후회도 지움
     );
     final entries = widget.data.entries;
-    widget.onChanged(_withCategories(
-        old == null ? [...entries, entry] : replaceEntry(entries, entry)));
+    widget.onChanged(
+      _withCategories(
+        old == null ? [...entries, entry] : replaceEntry(entries, entry),
+      ),
+    );
     Navigator.pop(context);
   }
 
   Future<void> _pickDate() async {
     // 고를 수 있는 가장 오래된 기간(4-11)의 시작일 ~ 오늘 (미래 불가, 4-9)
-    final first =
-        selectablePeriods(widget.data.baseDay!, _today).last.start;
+    final first = selectablePeriods(widget.data.baseDay!, _today).last.start;
     final picked = await showDatePicker(
-        context: context, initialDate: _date, firstDate: first, lastDate: _today);
+      context: context,
+      initialDate: _date,
+      firstDate: first,
+      lastDate: _today,
+    );
     if (picked != null) setState(() => _date = picked);
   }
 
   Future<void> _addCategory() async {
     final added = await showDialog<Category>(
-        context: context,
-        builder: (_) => _AddCategoryDialog(categories: _categories));
+      context: context,
+      builder: (_) => _AddCategoryDialog(categories: _categories),
+    );
     if (added == null) return;
     setState(() {
       _categories = [..._categories, added];
@@ -98,7 +113,9 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-            icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context)),
+          icon: const Icon(Icons.close),
+          onPressed: () => Navigator.pop(context),
+        ),
         title: Text(widget.entry == null ? '기록 추가' : '기록 수정'),
       ),
       body: SafeArea(
@@ -106,85 +123,129 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 children: [
-                  _typeSwitch(),
-                  const SizedBox(height: 24),
-                  const Text('금액', style: kLabelStyle),
-                  TextField(
-                    key: const ValueKey('amount'),
-                    controller: _amount,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [_CommaFormatter()],
-                    onChanged: (_) => setState(() {}),
-                    style: const TextStyle(
-                        fontSize: 30, fontWeight: FontWeight.w700, color: kText),
-                    decoration: InputDecoration(
-                      hintText: '0원',
-                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                      enabledBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(
-                              color: amountError ? kRedText : kPrimary)),
-                      focusedBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(
-                              color: amountError ? kRedText : kPrimary,
-                              width: 2)),
-                    ),
-                  ),
-                  if (amountError)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 6),
-                      child: Text('1원 ~ 1억 원 사이로 입력해 주세요',
-                          style: TextStyle(fontSize: 12, color: kRedText)),
-                    ),
-                  const SizedBox(height: 24),
-                  const Text('날짜', style: kLabelStyle),
-                  const SizedBox(height: 8),
-                  InkWell(
-                    onTap: _pickDate,
-                    borderRadius: BorderRadius.circular(10),
-                    child: Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                          border: Border.all(color: kLine),
-                          borderRadius: BorderRadius.circular(10)),
-                      child: Row(children: [
-                        Expanded(
-                            child: Text(_dateLabel,
-                                style: const TextStyle(fontSize: 16))),
-                        const Icon(Icons.calendar_today_outlined,
-                            size: 18, color: kSubText),
-                      ]),
-                    ),
-                  ),
-                  if (_type == EntryType.expense) ...[
-                    const SizedBox(height: 24),
-                    const Text('카테고리', style: kLabelStyle),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                  // 종류·금액 / 날짜·카테고리 / 내용을 각각 흰 카드에 (6-1 카드형)
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final c in _categories) _chip(c),
-                        _addChip(),
+                        _typeSwitch(),
+                        const SizedBox(height: 24),
+                        const Text('금액', style: kLabelStyle),
+                        TextField(
+                          key: const ValueKey('amount'),
+                          controller: _amount,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [_CommaFormatter()],
+                          onChanged: (_) => setState(() {}),
+                          style: const TextStyle(
+                            fontSize: 30,
+                            fontWeight: FontWeight.w700,
+                            color: kText,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: '0원',
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                            ),
+                            enabledBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(
+                                color: amountError ? kRedText : kPrimary,
+                              ),
+                            ),
+                            focusedBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(
+                                color: amountError ? kRedText : kPrimary,
+                                width: 2,
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (amountError)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 6),
+                            child: Text(
+                              '1원 ~ 1억 원 사이로 입력해 주세요',
+                              style: TextStyle(fontSize: 12, color: kRedText),
+                            ),
+                          ),
                       ],
                     ),
-                  ],
-                  const SizedBox(height: 24),
-                  const Text('내용 (선택)', style: kLabelStyle),
-                  const SizedBox(height: 8),
-                  TextField(
-                    key: const ValueKey('memo'),
-                    controller: _memo,
-                    decoration: const InputDecoration(hintText: '예: 배달 치킨'),
+                  ),
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('날짜', style: kLabelStyle),
+                        const SizedBox(height: 8),
+                        InkWell(
+                          onTap: _pickDate,
+                          borderRadius: BorderRadius.circular(10),
+                          child: Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: kLine),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    _dateLabel,
+                                    style: const TextStyle(fontSize: 16),
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.calendar_today_outlined,
+                                  size: 18,
+                                  color: kSubText,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (_type == EntryType.expense) ...[
+                          const SizedBox(height: 24),
+                          const Text('카테고리', style: kLabelStyle),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final c in _categories) _chip(c),
+                              _addChip(),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('내용 (선택)', style: kLabelStyle),
+                        const SizedBox(height: 8),
+                        TextField(
+                          key: const ValueKey('memo'),
+                          controller: _memo,
+                          decoration: const InputDecoration(
+                            hintText: '예: 배달 치킨',
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
               child: FilledButton(
-                  onPressed: _canSave ? _save : null, child: const Text('저장')),
+                onPressed: _canSave ? _save : null,
+                child: const Text('저장'),
+              ),
             ),
           ],
         ),
@@ -206,11 +267,14 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
               color: selected ? Colors.white : Colors.transparent,
               borderRadius: BorderRadius.circular(9),
             ),
-            child: Text(label,
-                style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
-                    color: selected ? kText : kSubText)),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                color: selected ? kText : kSubText,
+              ),
+            ),
           ),
         ),
       );
@@ -219,16 +283,18 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-          color: kBoxBg, borderRadius: BorderRadius.circular(12)),
-      child: Row(children: [
-        tab(EntryType.expense, '지출'),
-        tab(EntryType.income, '수입'),
-      ]),
+        color: kBoxBg,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [tab(EntryType.expense, '지출'), tab(EntryType.income, '수입')],
+      ),
     );
   }
 
   Widget _chip(Category c) {
     final selected = _categoryId == c.id;
+    final (icon, color) = CategoryIcon.of(c);
     return InkWell(
       onTap: () => setState(() => _categoryId = c.id),
       borderRadius: BorderRadius.circular(22),
@@ -242,21 +308,34 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
         ),
         child: Center(
           widthFactor: 1, // 글자 너비만큼만 차지
-          child: Text.rich(TextSpan(
-          text: c.name,
-          style: TextStyle(
-              fontSize: 14,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-              color: selected ? Colors.white : kText),
-          children: [
-            if (c.isFixed)
-              TextSpan(
-                  text: ' 고정',
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: selected ? Colors.white : color),
+              const SizedBox(width: 6),
+              Text.rich(
+                TextSpan(
+                  text: c.name,
                   style: TextStyle(
-                      fontSize: 11,
-                      color: selected ? Colors.white70 : kSubText)),
-          ],
-        ))),
+                    fontSize: 14,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    color: selected ? Colors.white : kText,
+                  ),
+                  children: [
+                    if (c.isFixed)
+                      TextSpan(
+                        text: ' 고정',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: selected ? Colors.white70 : kSubText,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -270,7 +349,9 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-            shape: BoxShape.circle, border: Border.all(color: kPrimary)),
+          shape: BoxShape.circle,
+          border: Border.all(color: kPrimary),
+        ),
         child: const Icon(Icons.add, size: 20, color: kPrimary),
       ),
     );
@@ -281,14 +362,17 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
 class _CommaFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
-      TextEditingValue oldValue, TextEditingValue newValue) {
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     final digits = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
     if (digits.length > 12) return oldValue; // 너무 긴 숫자는 막음
     if (digits.isEmpty) return TextEditingValue.empty;
     final number = formatNumber(int.parse(digits));
     return TextEditingValue(
-        text: '$number원',
-        selection: TextSelection.collapsed(offset: number.length));
+      text: '$number원',
+      selection: TextSelection.collapsed(offset: number.length),
+    );
   }
 }
 
@@ -322,31 +406,40 @@ class _AddCategoryDialogState extends State<_AddCategoryDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CategoryNameField(
-              controller: _name,
-              valid: name != null,
-              onChanged: () => setState(() {})),
+            controller: _name,
+            valid: name != null,
+            onChanged: () => setState(() {}),
+          ),
           const SizedBox(height: 16),
-          Row(children: [
-            ChoiceChip(
+          Row(
+            children: [
+              ChoiceChip(
                 label: const Text('변동'),
                 selected: !_isFixed,
-                onSelected: (_) => setState(() => _isFixed = false)),
-            const SizedBox(width: 8),
-            ChoiceChip(
+                onSelected: (_) => setState(() => _isFixed = false),
+              ),
+              const SizedBox(width: 8),
+              ChoiceChip(
                 label: const Text('고정'),
                 selected: _isFixed,
-                onSelected: (_) => setState(() => _isFixed = true)),
-          ]),
+                onSelected: (_) => setState(() => _isFixed = true),
+              ),
+            ],
+          ),
         ],
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(context), child: const Text('취소')),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('취소'),
+        ),
         TextButton(
           onPressed: name == null
               ? null
               : () => Navigator.pop(
-                  context, newCategory(name, _isFixed, DateTime.now())),
+                  context,
+                  newCategory(name, _isFixed, DateTime.now()),
+                ),
           child: const Text('추가'),
         ),
       ],

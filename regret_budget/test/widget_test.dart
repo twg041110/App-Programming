@@ -17,7 +17,9 @@ void savedData({
   final categories = [...defaultCategories, ...extra];
   categories[0] = setLimit(categories[0], '2026-10', 300000);
   final data = AppData(baseDay: 7, categories: categories, entries: entries);
-  SharedPreferences.setMockInitialValues({'app_data': jsonEncode(data.toJson())});
+  SharedPreferences.setMockInitialValues({
+    'app_data': jsonEncode(data.toJson()),
+  });
 }
 
 const drink = Category(id: 'custom_1', name: '술', isFixed: false);
@@ -45,8 +47,7 @@ bool saveEnabled(WidgetTester tester) =>
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('처음 실행하면 온보딩이 나오고, 시작하기를 누르면 저장 후 탭 화면으로 간다',
-      (tester) async {
+  testWidgets('처음 실행하면 온보딩이 나오고, 시작하기를 누르면 저장 후 탭 화면으로 간다', (tester) async {
     await tester.pumpWidget(const RegretBudgetApp());
     await tester.pumpAndSettle();
     expect(find.text('한 달이 시작되는 날을 골라 주세요'), findsOneWidget);
@@ -102,6 +103,7 @@ void main() {
   stepFiveTests();
   stepSixTests();
   stepSevenTests();
+  stepEightTests();
 }
 
 void stepFiveTests() {
@@ -300,18 +302,23 @@ void homeData({int cafeLimit = 80000}) {
       c.id == 'cafe'
           ? setLimit(c, prevKey, cafeLimit)
           : limits.containsKey(c.id)
-              ? setLimit(c, prevKey, limits[c.id])
-              : c,
+          ? setLimit(c, prevKey, limits[c.id])
+          : c,
   ];
   var n = 0;
-  Entry e(int amount, String? category, {bool regret = false, DateTime? date}) =>
-      Entry(
-          id: 'e${n++}',
-          type: category == null ? EntryType.income : EntryType.expense,
-          amount: amount,
-          date: date ?? now,
-          categoryId: category,
-          regret: regret);
+  Entry e(
+    int amount,
+    String? category, {
+    bool regret = false,
+    DateTime? date,
+  }) => Entry(
+    id: 'e${n++}',
+    type: category == null ? EntryType.income : EntryType.expense,
+    amount: amount,
+    date: date ?? now,
+    categoryId: category,
+    regret: regret,
+  );
   final entries = [
     e(1200000, null),
     e(500000, 'rent'),
@@ -323,7 +330,9 @@ void homeData({int cafeLimit = 80000}) {
     e(10000, 'food', date: before), // 지난 기간
   ];
   final data = AppData(baseDay: 7, categories: categories, entries: entries);
-  SharedPreferences.setMockInitialValues({'app_data': jsonEncode(data.toJson())});
+  SharedPreferences.setMockInitialValues({
+    'app_data': jsonEncode(data.toJson()),
+  });
 }
 
 Finder richText(String text) => find.text(text, findRichText: true);
@@ -411,9 +420,14 @@ void stepSixTests() {
       await openApp(tester);
       await tapText(tester, '설정');
       await tapText(tester, '카테고리별 한도');
-      await tester.enterText(find.byKey(const ValueKey('limit_food')), '250000');
+      await tester.enterText(
+        find.byKey(const ValueKey('limit_food')),
+        '250000',
+      );
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(BackButton)); // 앱이 한국어라 pageBack()은 'Back'을 못 찾음
+      await tester.tap(
+        find.byType(BackButton),
+      ); // 앱이 한국어라 pageBack()은 'Back'을 못 찾음
       await tester.pumpAndSettle();
       await tapText(tester, '홈');
 
@@ -455,8 +469,17 @@ void stepSevenTests() {
     testWidgets('체크리스트 7: 후회를 끄고 켜면 내역과 홈 합계가 바로 바뀐다', (tester) async {
       await openHistory(tester);
       final chicken = find.byKey(const ValueKey('regret_e2'));
+      // 켜짐은 글자로도 구분 (6-1): 켜짐 '✓ 후회', 꺼짐 '후회'
+      expect(
+        find.descendant(of: chicken, matching: find.text('✓ 후회')),
+        findsOneWidget,
+      );
       await tester.tap(chicken);
       await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: chicken, matching: find.text('후회')),
+        findsOneWidget,
+      );
       expect(find.text('17,000원'), findsOneWidget);
       expect(find.text('변동비의 9%'), findsOneWidget); // 17,000 ÷ 192,000
       expect((await savedEntry('e2')).regret, false);
@@ -469,9 +492,13 @@ void stepSevenTests() {
       expect(find.text('45,000원'), findsOneWidget);
     });
 
-    testWidgets('체크리스트 8: 길게 눌러 삭제하면 홈과 내역 합계가 바로 바뀐다', (tester) async {
+    testWidgets('체크리스트 8: 휴지통을 눌러 삭제하면 홈과 내역 합계가 바로 바뀐다', (tester) async {
       await openHistory(tester);
-      await tester.longPress(find.byKey(const ValueKey('entry_e6'))); // 교통 18,000
+      expect(
+        find.byKey(const ValueKey('delete_e0')),
+        findsOneWidget,
+      ); // 수입도 삭제 가능
+      await tester.tap(find.byKey(const ValueKey('delete_e6'))); // 교통 18,000
       await tester.pumpAndSettle();
       expect(find.text('이 기록을 삭제할까요?'), findsOneWidget);
       await tapText(tester, '삭제');
@@ -482,7 +509,9 @@ void stepSevenTests() {
       expect(find.text('526,000원'), findsOneWidget);
     });
 
-    testWidgets('체크리스트 14: 치킨을 눌러 30,000으로 고치면 남은 돈 506,000·후회 47,000', (tester) async {
+    testWidgets('체크리스트 14: 치킨을 눌러 30,000으로 고치면 남은 돈 506,000·후회 47,000', (
+      tester,
+    ) async {
       await openHistory(tester);
       await tester.tap(find.byKey(const ValueKey('entry_e2')));
       await tester.pumpAndSettle();
@@ -525,5 +554,44 @@ void stepSevenTests() {
       await tapText(tester, '홈');
       expect(find.text('$name 남은 돈'), findsOneWidget);
     });
+  });
+}
+
+void stepEightTests() {
+  testWidgets('8단계: 앱을 껐다 켜도 기준일·한도·기록·후회 표시가 그대로', (tester) async {
+    await openApp(tester); // 저장된 데이터 없음 → 첫 실행
+    await tester.tap(find.text('1일'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('7일').last);
+    await tester.pumpAndSettle();
+    await tapText(tester, '다음');
+    await tester.enterText(find.byKey(const ValueKey('limit_food')), '300000');
+    await tester.pumpAndSettle();
+    await tapText(tester, '시작하기');
+
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('amount')), '28000');
+    await tester.enterText(find.byKey(const ValueKey('memo')), '배달 치킨');
+    await tester.pumpAndSettle();
+    await tapText(tester, '식비');
+    await tapText(tester, '저장');
+    await tapText(tester, '내역');
+    await tapText(tester, '후회');
+    expect(find.text('✓ 후회'), findsOneWidget);
+
+    // 앱 끄기 → 다시 켜기: 화면을 모두 없앤 뒤 저장소에서 새로 불러온다
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(const RegretBudgetApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('한 달이 시작되는 날을 골라 주세요'), findsNothing);
+    expect(richText('28,000 / 300,000원'), findsOneWidget); // 한도·기록
+    expect(find.text('28,000원'), findsOneWidget); // 후회 합계
+    await tapText(tester, '내역');
+    expect(find.text('배달 치킨'), findsOneWidget);
+    expect(find.text('✓ 후회'), findsOneWidget);
+    await tapText(tester, '설정');
+    expect(find.text('7일'), findsOneWidget); // 기준일
   });
 }
